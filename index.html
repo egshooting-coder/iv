@@ -652,16 +652,63 @@
       }
     }
 
+    function isValidCat(cat) {
+      return !!cat && Object.prototype.hasOwnProperty.call(catIcons, cat);
+    }
+
+    function catFromHash() {
+      if (location.hash.indexOf('#cat=') !== 0) return null;
+      try {
+        return decodeURIComponent(location.hash.slice(5));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function openCategoryView(cat, opts) {
+      opts = opts || {};
+      openView('shorts-list', cat);
+      if (!opts.fromHistory) {
+        const targetHash = '#cat=' + encodeURIComponent(cat);
+        if (!(history.state && history.state.cat === cat) || location.hash !== targetHash) {
+          history.pushState({ cat }, '', targetHash);
+        }
+      }
+    }
+
     document.querySelectorAll('.menu-card').forEach(btn => {
       btn.addEventListener('click', () => openView(btn.dataset.view));
     });
     document.querySelectorAll('.cat-folder').forEach(btn => {
-      btn.addEventListener('click', () => openView('shorts-list', btn.dataset.cat));
+      btn.addEventListener('click', () => openCategoryView(btn.dataset.cat));
     });
     backBtn.addEventListener('click', () => {
-      if (currentMode === 'shorts-list') openView('shorts-cats');
-      else openView('home');
+      if (currentMode === 'shorts-list') {
+        if (history.state && history.state.cat) {
+          history.back();
+        } else {
+          history.replaceState(null, '', location.pathname + location.search);
+          openView('shorts-cats');
+        }
+      } else {
+        openView('home');
+      }
     });
+
+    window.addEventListener('popstate', (event) => {
+      const stateCat = event.state && typeof event.state.cat === 'string' ? event.state.cat : null;
+      const cat = stateCat || catFromHash();
+      if (isValidCat(cat)) {
+        openCategoryView(cat, { fromHistory: true });
+      } else {
+        openView('shorts-cats');
+      }
+    });
+
+    (function restoreCategoryFromHash() {
+      const cat = catFromHash();
+      if (isValidCat(cat)) openCategoryView(cat, { fromHistory: true });
+    })();
     searchInput.addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();
       if (!q) {

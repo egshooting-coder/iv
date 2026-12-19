@@ -677,7 +677,21 @@
       emptyMsg.classList.toggle('hidden', shown > 0);
     }
 
-    function openCategory(cat) {
+    function isValidCat(cat) {
+      return !!cat && Object.prototype.hasOwnProperty.call(catIcons, cat);
+    }
+
+    function catFromHash() {
+      if (location.hash.indexOf('#cat=') !== 0) return null;
+      try {
+        return decodeURIComponent(location.hash.slice(5));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function openCategory(cat, opts) {
+      opts = opts || {};
       homeView.classList.add('hidden');
       listView.classList.remove('hidden');
       videoListEl.classList.remove('hidden');
@@ -685,13 +699,15 @@
       viewTitle.textContent = (catIcons[cat] || '🎬') + ' ' + cat;
       window.scrollTo(0, 0);
       filterRows(r => r.dataset.cat === cat);
+      if (!opts.fromHistory) {
+        const targetHash = '#cat=' + encodeURIComponent(cat);
+        if (!(history.state && history.state.cat === cat) || location.hash !== targetHash) {
+          history.pushState({ cat }, '', targetHash);
+        }
+      }
     }
 
-    document.querySelectorAll('.cat-folder').forEach(btn => {
-      btn.addEventListener('click', () => openCategory(btn.dataset.cat));
-    });
-
-    backBtn.addEventListener('click', () => {
+    function showHomeView() {
       listView.classList.add('hidden');
       homeView.classList.remove('hidden');
       if (!searchInput.value.trim()) {
@@ -699,7 +715,35 @@
         emptyMsg.classList.add('hidden');
       }
       window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll('.cat-folder').forEach(btn => {
+      btn.addEventListener('click', () => openCategory(btn.dataset.cat));
     });
+
+    backBtn.addEventListener('click', () => {
+      if (history.state && history.state.cat) {
+        history.back();
+      } else {
+        history.replaceState(null, '', location.pathname + location.search);
+        showHomeView();
+      }
+    });
+
+    window.addEventListener('popstate', (event) => {
+      const stateCat = event.state && typeof event.state.cat === 'string' ? event.state.cat : null;
+      const cat = stateCat || catFromHash();
+      if (isValidCat(cat)) {
+        openCategory(cat, { fromHistory: true });
+      } else {
+        showHomeView();
+      }
+    });
+
+    (function restoreCategoryFromHash() {
+      const cat = catFromHash();
+      if (isValidCat(cat)) openCategory(cat, { fromHistory: true });
+    })();
 
     searchInput.addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();
