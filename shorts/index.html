@@ -241,23 +241,23 @@
     .search-box {
       width: 100%;
       box-sizing: border-box;
-      padding: 12px 15px;
-      border-radius: 12px;
-      border: 1px solid var(--border-strong);
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--green);
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
-      font-size: 14px;
-      font-weight: 500;
+      font-size: 14.5px;
+      font-weight: 600;
       margin-bottom: 14px;
       outline: none;
-      box-shadow: var(--shadow);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.12);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .search-box::placeholder { color: var(--muted); }
+    .search-box::placeholder { color: var(--muted); font-weight: 500; }
     .search-box:focus {
-      border-color: var(--text);
-      box-shadow: 0 0 0 3px var(--surface-2);
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px var(--green-soft);
     }
 
     .video-list {
