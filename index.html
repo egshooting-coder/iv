@@ -375,11 +375,68 @@
       border: 1px solid var(--border);
       border-radius: 14px;
     }
+    .update-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .update-new {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+    .update-text { flex: 1; min-width: 0; letter-spacing: -0.01em; }
+    .update-close {
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .update-close:hover { border-color: var(--border-strong); color: var(--text); }
+    .update-close:active { transform: scale(0.94); }
+    @media (prefers-color-scheme: dark) {
+      .update-new { color: #08130f; }
+    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <div id="update-banner" class="update-banner" data-ver="2026-12" aria-label="업데이트 알림">
+      <span class="update-new">NEW</span>
+      <span class="update-text">12월 개편 · 실전 쇼츠 128개 &amp; 8개 폴더 정리 완료</span>
+      <button type="button" class="update-close" aria-label="업데이트 알림 닫기">✕</button>
+    </div>
+
     <header>
       <span class="badge">💉 이지슈팅 · 정맥주사 마스터</span>
       <h1>IV 온라인 강의실</h1>
@@ -431,7 +488,7 @@
           <div class="menu-icon">🎬</div>
           <div>
             <div class="menu-title">상황별 쇼츠 모음</div>
-            <div class="menu-desc">6개 카테고리 · 총 128개 실전 쇼츠</div>
+            <div class="menu-desc">8개 카테고리 · 총 128개 실전 쇼츠</div>
           </div>
         </div>
         <span class="menu-arrow">보기 →</span>
@@ -617,6 +674,27 @@
       videoListEl.classList.remove('hidden');
       filterRows(r => r.dataset.group === 'shorts' && (r.dataset.search || '').includes(q));
     });
+
+    (function () {
+      const BANNER_KEY = 'egshooting_update_dismissed_ver';
+      const banner = document.getElementById('update-banner');
+      if (!banner) return;
+      const ver = banner.dataset.ver;
+      let dismissed = null;
+      try {
+        dismissed = localStorage.getItem(BANNER_KEY);
+      } catch (e) {}
+      if (dismissed === ver) banner.classList.add('hidden');
+      const closeBtn = banner.querySelector('.update-close');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          banner.classList.add('hidden');
+          try {
+            localStorage.setItem(BANNER_KEY, ver);
+          } catch (e) {}
+        });
+      }
+    })();
   </script>
 </body>
 </html>
